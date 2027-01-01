@@ -1946,7 +1946,7 @@ function drawSheet(){
       `<div class="row"><label for="ambVol">環境音の音量 <span id="ambV">${Math.round(S.amb*100)}</span></label><input id="ambVol" type="range" min="0" max="1" step="0.05" value="${S.amb}"></div>`+
       `<div class="lofi"><span><b>BGM「まどろみ」</b><br><small>懐かしくて少し不思議な、ゆっくりした曲。レコードを流している間は止まるよ</small></span><button class="go" id="bgmBtn">${S.bgmOn?'オフにする':'オンにする'}</button></div>`+
       `<div class="lofi"><span><b>環境音</b><br><small>街の音、車、電車、人の声、風や雨、鳥やカラス。時間と天気で変わるよ</small></span><button class="go" id="ambBtn">${S.ambOn?'オフにする':'オンにする'}</button></div>`+
-      `<button class="ghost" id="setReset">最初の設定に戻す</button></div>`;
+      `<button class="ghost" id="setReset">最初の設定に戻す</button><small class="note" style="display:block;text-align:center;margin-top:10px">バージョン 1月2日 ①</small></div>`;
   }
   $('shBody').innerHTML=h;
   if(tab==='tv'){if(S.tvUrl){$('tvShow').textContent=S.tvUrl;$('tvLink').setAttribute('href',S.tvUrl)}$('tvUrl').value=S.tvDraft||''}
