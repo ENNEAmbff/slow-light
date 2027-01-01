@@ -311,6 +311,7 @@ const ITEMS=[
   {id:'sofa',name:'ソファ',price:80,desc:'窓の下で一休み',c:'#6f948a'},
   {id:'record',name:'レコードプレーヤー',price:120,desc:'夕方に聴くといい感じ',c:'#2c2c2e'},
   {id:'tv',name:'テレビ',price:150,desc:'YouTubeのリンクを映せる',c:'#c79a6e'},
+  {id:'bean',name:'ビーズソファ',price:350,desc:'からだが沈む大きいビーズクッション。タップで座れる',c:'#cfcdc8'},
   {id:'d_cloud',name:'雲のソファ',price:300,desc:'晴れるとふくらみ、雨だとぺたんこ',c:'#f2f0ec'},
   {id:'d_grass',name:'芝生のラグ',price:180,desc:'朝は露が光り、夜は花が閉じる',c:'#a6cc9c'},
   {id:'d_skytv',name:'空の見えるテレビ',price:250,desc:'外が雨でも画面はいつも青空',c:'#a9d0ee'},
@@ -348,7 +349,7 @@ const CATB=[
   {id:'scottish',name:'スコティッシュフォールド',grp:'個性的',r:'R',price:350,desc:'折れ耳で有名。関節の病気に注意',fur:'#c7c0b3',furL:'#eeeae2',furD:'#8a8478',eye:'#c79a3a',size:1,head:1.12,wide:1.08,ear:'fold',stripes:1},
   {id:'munchkin',name:'マンチカン',grp:'個性的',r:'R',price:350,desc:'短い足が特徴。関節への負担に注意',fur:'#e2c9a4',furL:'#f6ecdc',furD:'#b48a5a',eye:'#7a9a3a',size:.95,leg:.52},
   {id:'sphynx',name:'スフィンクス',grp:'個性的',r:'SSR',price:900,desc:'ほぼ無毛で、寒さに弱い',fur:'#e6c3b0',furL:'#efd3c4',furD:'#cfa592',eye:'#4f9a5a',nose:'#cf8f86',size:.98,wide:.86,ear:'big',wrinkle:1}];
-const CAT={d_cloud:'ドリーム',d_grass:'ドリーム',d_skytv:'ドリーム',d_door:'ドリーム',d_moon:'ドリーム',d_stairs:'ドリーム',d_pool:'ドリーム',d_uplant:'ドリーム',d_clock:'ドリーム',d_rainbow:'ドリーム',d_window:'ドリーム',d_phone:'ドリーム',d_shell:'ドリーム',d_balloon:'ドリーム',d_swing:'ドリーム',d_umbrella:'ドリーム',d_fridge:'ドリーム',d_mush:'ドリーム',d_books:'ドリーム',d_mirror:'ドリーム',poster:'飾り',plant:'飾り',rug:'飾り',curtains:'飾り',table:'家具',sofa:'家具',lamp:'明かり・音',record:'明かり・音',tv:'家電'};
+const CAT={bean:'家具',d_cloud:'ドリーム',d_grass:'ドリーム',d_skytv:'ドリーム',d_door:'ドリーム',d_moon:'ドリーム',d_stairs:'ドリーム',d_pool:'ドリーム',d_uplant:'ドリーム',d_clock:'ドリーム',d_rainbow:'ドリーム',d_window:'ドリーム',d_phone:'ドリーム',d_shell:'ドリーム',d_balloon:'ドリーム',d_swing:'ドリーム',d_umbrella:'ドリーム',d_fridge:'ドリーム',d_mush:'ドリーム',d_books:'ドリーム',d_mirror:'ドリーム',poster:'飾り',plant:'飾り',rug:'飾り',curtains:'飾り',table:'家具',sofa:'家具',lamp:'明かり・音',record:'明かり・音',tv:'家電'};
 const CATC={'ドリーム':'#c9b6e4','飾り':'#93ad92','家具':'#c79a6e','明かり・音':'#8fa9c4','家電':'#d8a25a'};
 ITEMS.forEach(i=>i.cat=CAT[i.id]);
 let shopCat='すべて',shopping=false;
@@ -1287,6 +1288,17 @@ function build3D(){
   const smat=(c,o,s)=>{s=s||famOf(c)||'plaster';const P=SURF[s]||SURF.plaster,dk=s==='metal'?null:DET[s]||DET.plaster;
     const m=new T.MeshStandardMaterial(Object.assign({color:c,roughness:P.r,metalness:P.m||0},dk&&!(o&&o.map)?{map:dk,bumpMap:dk,bumpScale:P.b}:{},o||{}));m.userData.lit=true;m.userData.envK=P.e;return m};
   const lump=(r,sd)=>{const geo=new T.SphereGeometry(r,22,16),p=geo.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=Math.sin(v.x/r*5.1+sd)*Math.sin(v.y/r*4.3+sd*2)*Math.sin(v.z/r*5.7+sd*3)+.5*Math.sin(v.x/r*11+sd*5)*Math.sin(v.z/r*9+sd);v.multiplyScalar(1+n*.06);p.setXYZ(i,v.x,v.y,v.z)}geo.computeVertexNormals();return geo};
+  let beanSeat=null,beanBody=null,beanBack=null;
+  {const g=grp('bean'),X=-1.55,Z=-.55;
+    const cv=document.createElement('canvas');cv.width=cv.height=256;const q=cv.getContext('2d');q.fillStyle='#d9d7d2';q.fillRect(0,0,256,256);
+    for(let i=0;i<2600;i++){const x=Math.random()*256,y=Math.random()*256,l=3+Math.random()*12,d=Math.random();q.fillStyle=d<.45?`rgba(40,40,44,${.35+Math.random()*.4})`:`rgba(255,255,255,${.25*Math.random()})`;q.fillRect(x,y,l,1.2+Math.random()*1.3)}
+    const tx=new T.CanvasTexture(cv);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(3,3);
+    const fab=new T.MeshStandardMaterial({color:'#ffffff',map:tx,bumpMap:tx,bumpScale:.02,roughness:.97,metalness:0});fab.userData.lit=true;fab.userData.envK=.14;mats.push({m:fab,base:C('#ffffff')});
+    const body=new T.Group();body.position.set(X,0,Z);body.rotation.y=.55;g.add(body);beanBody=body;
+    const seat=new T.Mesh(lump(1,1.7),fab);seat.scale.set(.5,.24,.56);seat.position.set(0,.24,.12);body.add(seat);
+    const back=new T.Mesh(lump(1,4.1),fab);back.scale.set(.46,.52,.24);back.position.set(0,.62,-.3);back.rotation.x=-.22;body.add(back);beanBack=back;
+    const roll=new T.Mesh(lump(1,6.3),fab);roll.scale.set(.42,.14,.16);roll.position.set(0,.38,.55);body.add(roll);
+    const mk0=new T.Object3D();mk0.position.set(0,.42,.05);body.add(mk0);beanSeat=mk0}
   const bmat=(c,o)=>new T.MeshBasicMaterial(Object.assign({color:c},o||{}));
   const M=(par,geo,mat,x,y,z)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);par.add(m);return m};
   const glowDisc=(par,r,c,x,z)=>{const d=M(par,new T.CircleGeometry(r,28),bmat(c,{transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}),x,.012,z);d.rotation.x=-Math.PI/2;d.raycast=()=>{};return d};
@@ -1657,7 +1669,7 @@ function build3D(){
   }
 
   // each movable piece gets its own pivot so it can slide and turn on the floor
-  const MOV=['bed','rug','table','lamp','sofa','plant','record','tv','d_cloud','d_grass','d_skytv','d_door','d_moon','d_stairs','d_pool','d_phone','d_shell','d_balloon','d_swing','d_umbrella','d_fridge','d_mush','d_books'];
+  const MOV=['bed','rug','table','lamp','sofa','plant','record','tv','bean','d_cloud','d_grass','d_skytv','d_door','d_moon','d_stairs','d_pool','d_phone','d_shell','d_balloon','d_swing','d_umbrella','d_fridge','d_mush','d_books'];
   const HALF={},DEF={};
   room.updateMatrixWorld(true);
   for(const id of MOV){const g=F[id];const b=new T.Box3();for(const c of g.children)if(c!==lampPool&&c!==lampHit&&c!==tvPool)b.expandByObject(c);
@@ -1692,7 +1704,7 @@ function build3D(){
     const c=clampLay(id,x,z,L.r||0);return {L:c,key:keys.join(',')}}
   // the feel of moving things: heavy pieces follow slowly and barely lean, light ones are quick and tip a little,
   // and everything settles with a small bounce when it is put down
-  const VIS={},WT={bed:1,sofa:.9,tv:.75,table:.6,record:.5,rug:.35,lamp:.45,plant:.3};
+  const VIS={},WT={bed:1,sofa:.9,tv:.75,bean:.55,table:.6,record:.5,rug:.35,lamp:.45,plant:.3};
   function applyLayout(snap){for(const id of MOV){const L=lay(id),g=F[id];let v=VIS[id];
       if(!v){v=VIS[id]={x:L.x,z:L.z,r:(L.r||0)*Math.PI/2,y:0,vy:0,lx:0,lz:0};snap=snap||!v}
       v.tx=L.x;v.tz=L.z;v.tr=(L.r||0)*Math.PI/2;v.ty=id===moving?.09:0;
@@ -1731,6 +1743,11 @@ function build3D(){
     $('modeBtn').textContent=m==='fp'?'上から見る':'中から見る';
     $('hint').textContent=moving?'家具をドラッグで移動・周りをドラッグで見回す':m==='fp'?'ドラッグで見回す・床をタップで歩く・家具をタップで動かす':'ドラッグで回す・ピンチで拡大・家具をタップで動かす';$('hint').style.opacity=1}
   // walk to a spot and turn to face a piece of furniture
+  let beanSq=0;
+  function sitBean(){if(!beanSeat)return;if(mode!=='fp')setMode('fp');F.bean.updateMatrixWorld(true);const p=beanSeat.getWorldPosition(new T.Vector3()),d=new T.Vector3(0,0,1).transformDirection(beanSeat.matrixWorld);d.y=0;d.normalize();
+    fpGoal.set(cx(p.x),.92,cz(p.z));yawT=Math.atan2(-d.x,-d.z);pitchT=-.1;turning=true;sfx('lift',.3,'soft');toast('ビーズソファに座ったよ。床をタップで立ち上がる');bump('walks')}
+  function beanTick(dt){if(!beanBody||!F.bean.visible)return;const on=fpGoal.y<1.2&&mode==='fp'&&beanSeat&&beanSeat.getWorldPosition(new T.Vector3()).setY(0).distanceTo(fpPos.clone().setY(0))<.5;
+    beanSq+=((on?1:0)-beanSq)*Math.min(1,dt*3);beanBody.scale.set(1+beanSq*.05,1-beanSq*.1,1+beanSq*.05)}
   function focus(id){
     if(mode!=='fp')setMode('fp');
     const c=bboxOf(id).getCenter(new T.Vector3());
@@ -1781,6 +1798,7 @@ function build3D(){
       else if(id==='lamp')toggleLamp();
       else if(id==='record')openRecord();
       else if(id==='tv')openTV();
+      else if(id==='bean')sitBean();
       else if(id&&dreamTap(id,performance.now())){}
       else if(id==='plant'&&waterPlant()){}
       else if(id&&id!==preview)startMove(id);
@@ -1836,7 +1854,7 @@ function build3D(){
       const f=Math.sin(now*.008+b.userData.ph)*.5;b.children.forEach(wg=>wg.rotation.z=wg.userData.s*f)}b.lookAt(cam.position.x,b.position.y,cam.position.z)}
     if(F.tv.visible){tvAcc+=dt;if(tvAcc>.08){tvAcc=0;drawTV(still?0:now/1000)}tvPool.material.opacity=S.tvOn?(NIGHTISH[S.time]?.24:(S.time==='evening'||S.time==='dawn')?.12:0):0}
     if(F.record.visible&&(S.recOn||lofiOn)&&!still)rec.rotation.y+=dt*3.5;
-    placeCam(dt);if(!shopping)R.render(scene,cam);requestAnimationFrame(loop)}
+    beanTick(dt);placeCam(dt);if(!shopping)R.render(scene,cam);requestAnimationFrame(loop)}
   requestAnimationFrame(loop);
   $('modeBtn').addEventListener('click',()=>setMode(mode==='fp'?'top':'fp'));
   setMode('fp');
@@ -1877,7 +1895,7 @@ function drawEnv(){
 const TITLES={g:'ガチャ',m:'ミッション',s:'ショップ',i:'持ち物',rec:'レコード',set:'設定',tv:'テレビ'};
 const pic=it=>scene3&&scene3.thumbs[it.id]?`<img src="${scene3.thumbs[it.id]}" alt="">`:`<span class="big" aria-hidden="true">${it.name[0]}</span>`;
 const sw=it=>scene3&&scene3.thumbs[it.id]?`<img src="${scene3.thumbs[it.id]}" alt="" style="background:${CATC[it.cat]}">`:`<span class="sw" style="background:${it.c}" aria-hidden="true">${it.name[0]}</span>`;
-const MOVABLE=['rug','table','lamp','sofa','plant','record','tv','d_cloud','d_grass','d_skytv','d_door','d_moon','d_stairs','d_pool','d_phone','d_shell','d_balloon','d_swing','d_umbrella','d_fridge','d_mush','d_books'];
+const MOVABLE=['rug','table','lamp','sofa','plant','record','tv','bean','d_cloud','d_grass','d_skytv','d_door','d_moon','d_stairs','d_pool','d_phone','d_shell','d_balloon','d_swing','d_umbrella','d_fridge','d_mush','d_books'];
 
 const wcard=w=>{const P=PART[w.part],own=S[P.own].includes(w.id),on=S[w.part]===w.id,short=w.price-S.pts;
   return `<article class="card"><div class="pic" style="background:#e4dccb"><span class="wsw" style="${wallSwatch(w)}"></span><span class="tag${own?' own':''}">${on?'使ってる':own?'持ってる':w.kind}</span></div>`+
@@ -1948,7 +1966,7 @@ function drawSheet(){
       `<div class="lofi"><span><b>BGM「まどろみ」</b><br><small>懐かしくて少し不思議な、ゆっくりした曲。レコードを流している間は止まるよ</small></span><button class="go" id="bgmBtn">${S.bgmOn?'オフにする':'オンにする'}</button></div>`+
       `<div class="lofi"><span><b>環境音</b><br><small>街の音、車、電車、人の声、風や雨、鳥やカラス。時間と天気で変わるよ</small></span><button class="go" id="ambBtn">${S.ambOn?'オフにする':'オンにする'}</button></div>`+
       `<div class="lofi"><span><b>テレビの動画の映し方</b><br><small>${S.ytFit==='f'?'まっすぐ：画面の中にまっすぐ収める':'立体：テレビの傾きに合わせて、そこにあるみたいに映す'}</small></span><button class="ghost" id="ytFitBtn">${S.ytFit==='f'?'立体にする':'まっすぐにする'}</button></div>`+
-      `<button class="ghost" id="setReset">最初の設定に戻す</button><small class="note" style="display:block;text-align:center;margin-top:10px">バージョン 1月2日 ③</small></div>`;
+      `<button class="ghost" id="setReset">最初の設定に戻す</button><small class="note" style="display:block;text-align:center;margin-top:10px">バージョン 1月2日 ④</small></div>`;
   }
   $('shBody').innerHTML=h;
   if(tab==='tv'){if(S.tvUrl){$('tvShow').textContent=S.tvUrl;$('tvLink').setAttribute('href',S.tvUrl)}$('tvUrl').value=S.tvDraft||''}
