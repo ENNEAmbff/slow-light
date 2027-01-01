@@ -255,6 +255,7 @@ li img,.sw{width:54px;height:54px;flex:none;border-radius:12px;display:grid;plac
   <span class="btns"><button class="go" id="pvBuy"></button><button class="ghost" id="pvBack">ショップに戻る</button></span>
 </div></div>
 
+<div class="bnr" id="acts" hidden><div><span class="tt" id="actsT"></span><span class="btns"><button class="go" id="actA"></button><button class="ghost" id="actMv">動かす</button><button class="ghost" id="actX">閉じる</button></span></div></div>
 <div class="bnr" id="mv" hidden><div>
   <span class="tt" id="mvT"></span>
   <span class="btns"><button class="ghost" id="mvRot">回す</button><button class="ghost" id="mvBack">元の場所</button><button class="ghost" id="mvPut">片付ける</button><button class="go" id="mvDone">完了</button></span>
@@ -602,7 +603,7 @@ const fix=v=>{const s=Object.assign(def(),v||{});for(const k of['owned','placed'
   if(!s.plant||typeof s.plant!=='object')s.plant={n:0,last:''};s.plant.n=Math.max(0,Math.min(99,Number(s.plant.n)||0));if(typeof s.plant.last!=='string')s.plant.last='';
   {const ok=id=>typeof id==='string'&&CATB.some(b=>b.id===id);s.pets=Array.isArray(s.pets)?[...new Set(s.pets.filter(ok))]:['tora'];if(!s.pets.includes('tora'))s.pets.unshift('tora');
     s.petsOut=Array.isArray(s.petsOut)?[...new Set(s.petsOut.filter(id=>ok(id)&&s.pets.includes(id)))].slice(0,3):['tora']}
-  s.candle=!!s.candle;s.tvClear=s.tvClear!==false;s.ytFit=s.ytFit==='f'?'f':'p';s.gacha=Number.isFinite(s.gacha)&&s.gacha>=0?Math.floor(s.gacha):0;s.bgmOn=s.bgmOn!==false;s.ambOn=s.ambOn!==false;s.amb=Math.min(1,Math.max(0,isFinite(s.amb)?Number(s.amb):.5));
+  s.candle=!!s.candle;s.tvClear=s.tvClear!==false;s.bedOff=!!s.bedOff;s.ytFit=s.ytFit==='f'?'f':'p';s.gacha=Number.isFinite(s.gacha)&&s.gacha>=0?Math.floor(s.gacha):0;s.bgmOn=s.bgmOn!==false;s.ambOn=s.ambOn!==false;s.amb=Math.min(1,Math.max(0,isFinite(s.amb)?Number(s.amb):.5));
   s.sens=Math.min(2.5,Math.max(.3,Number(s.sens)||1));s.vol=Math.min(1,Math.max(0,isFinite(s.vol)?Number(s.vol):.6));return s};
 
 let S=def(),tab=null,docRef=null,dbOk=false,tmr=0,nextAt=0,scene3=null;
@@ -1525,7 +1526,7 @@ function build3D(){
   const sunSpot=()=>{if(cur.po<.25||cur.dv<.5)return null;const d=cur.sun.clone().normalize().negate();if(d.y>-.05)return null;
     for(const w of[[1.15,1.5,-3.0],[3.0,1.5,-1.0]]){const t=(.02-w[1])/d.y,x=w[0]+d.x*t,z=w[2]+d.z*t;if(x>-2.7&&x<2.7&&z>-2.7&&z<.9&&!inFurniture(x,z))return new T.Vector3(x,0,z)}return null};
   const playerSpot=()=>{const p=room.worldToLocal(fpPos.clone());const v=new T.Vector3(p.x,0,p.z),d=CT.pos.clone().setY(0).sub(v);if(d.lengthSq()<.01)d.set(0,0,-1);d.normalize().multiplyScalar(.55);v.add(d);v.x=Math.max(-2.7,Math.min(2.7,v.x));v.z=Math.max(-2.7,Math.min(.9,v.z));return v};
-  const spotPos=n=>n==='bed'&&catBedMark?local(catBedMark):n==='sofa'&&catSofaMark&&F.sofa.visible&&has(S,'sofa')?local(catSofaMark):null;
+  const spotPos=n=>n==='bed'&&catBedMark&&F.bed.visible?local(catBedMark):n==='sofa'&&catSofaMark&&F.sofa.visible&&has(S,'sofa')?local(catSofaMark):null;
   function goTo(target,then,fast){CT.path=[];const from=CT.pos.clone();if(CT.y>.05){const d=target.clone().setY(0).sub(from.clone().setY(0));if(d.lengthSq()<.01)d.set(.4,0,.4);d.normalize().multiplyScalar(.5);CT.path.push({jump:true,to:from.clone().setY(0).add(d)})}
     const ground=target.clone().setY(0);if(target.y>.05){const d=from.clone().setY(0).sub(ground);if(d.lengthSq()<.01)d.set(.4,0,.4);d.normalize().multiplyScalar(.45);CT.path.push({to:ground.clone().add(d)});CT.path.push({jump:true,to:target.clone()})}
     else CT.path.push({to:ground});CT.then=then;CT.speed=fast?.62:.36;CT.state='walk';CT.spot=null}
@@ -1719,7 +1720,7 @@ function build3D(){
       const cl=x=>Math.max(-.13,Math.min(.13,x));
       v.lz+=(cl((vx*c-vz*s)*f)-v.lz)*Math.min(1,dt*10);v.lx+=(cl(-(vx*s+vz*c)*f)-v.lx)*Math.min(1,dt*10);
       g.position.set(v.x,v.y,v.z);g.rotation.y=v.r;g.rotation.z=v.lz;g.rotation.x=v.lx;const sh=g.userData.sh;if(sh){sh.position.y=.004-v.y;sh.scale.setScalar(1+Math.max(0,v.y)*2.2)}}}
-  function sync(){applyLayout();for(const it of ITEMS)F[it.id].visible=has(S,it.id)||preview===it.id;setTarget(false)}
+  function sync(){applyLayout();F.bed.visible=!S.bedOff;for(const it of ITEMS)F[it.id].visible=has(S,it.id)||preview===it.id;setTarget(false)}
   function faceTo(id){const c=bboxOf(id).getCenter(new T.Vector3());const dx=c.x-fpPos.x,dz=c.z-fpPos.z;yawT=Math.atan2(-dx,-dz);pitchT=Math.max(-.9,Math.atan2(c.y-EYE,Math.hypot(dx,dz)));turning=true}
   // what a piece lands on changes its sound, and the softer surface wins: rug, carpet and tatami are muffled, tile and concrete click
   const SOFTF={fl_carpet:1,fl_tatami:1},HARDF={fl_tile:1,fl_terra:1,fl_checker:1,fl_concrete:1};
@@ -1797,8 +1798,7 @@ function build3D(){
       else if(moving){if(!id&&mode==='fp'){const h=rayAt(e).intersectObject(floorMesh);if(h.length){const p=h[0].point;fpGoal.set(cx(p.x),EYE,cz(p.z));bump('walks')}}}
       else if(id==='lamp')toggleLamp();
       else if(id==='record')openRecord();
-      else if(id==='tv')openTV();
-      else if(id==='bean')sitBean();
+      else if(id==='tv'||id==='bean')pieceMenu(id);
       else if(id&&dreamTap(id,performance.now())){}
       else if(id==='plant'&&waterPlant()){}
       else if(id&&id!==preview)startMove(id);
@@ -1860,7 +1860,7 @@ function build3D(){
   setMode('fp');
   $('load').remove();
   room.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];if(ms.some(m=>m&&m.isMeshStandardMaterial)){o.castShadow=true;o.receiveShadow=true}}});
-  return {tvQuad,setCats,catThumb:null,sync,setTarget,setPreview,setSurf,peek,setPlant,waterFx:()=>{waterT=1.8},thumbs,snap:()=>{R.render(scene,cam);return R.domElement.toDataURL('image/jpeg',.92)},setMoving,rotate,resetLay,setMode:m=>setMode(m)};
+  return {sit:()=>sitBean(),tvQuad,setCats,catThumb:null,sync,setTarget,setPreview,setSurf,peek,setPlant,waterFx:()=>{waterT=1.8},thumbs,snap:()=>{R.render(scene,cam);return R.domElement.toDataURL('image/jpeg',.92)},setMoving,rotate,resetLay,setMode:m=>setMode(m)};
 }
 
 /* ---------- game logic ---------- */
@@ -1933,7 +1933,7 @@ function drawSheet(){
       '<p class="note">「試しに置く」で部屋に置いてみて、見た目を確かめてから買えます。壁紙・床・天井はそれぞれの棚から。</p>');
   }else if(tab==='i'){
     const own=ITEMS.filter(it=>S.owned.includes(it.id));
-    h='<ul>'+`<li>${scene3&&scene3.thumbs.bed?`<img src="${scene3.thumbs.bed}" alt="" style="background:#c79a6e">`:'<span class="sw" style="background:#a3724b">ベ</span>'}<span class="t">ベッド<small>最初からある家具</small></span><button class="ghost" data-move="bed">動かす</button></li>`+
+    h='<ul>'+`<li>${scene3&&scene3.thumbs.bed?`<img src="${scene3.thumbs.bed}" alt="" style="background:#c79a6e">`:'<span class="sw" style="background:#a3724b">ベ</span>'}<span class="t">ベッド<small>最初からある家具</small></span>${S.bedOff?'<button class="go" data-bed="1">置く</button>':'<button class="ghost" data-move="bed">動かす</button><button class="ghost" data-bed="1">片付ける</button>'}</li>`+
       PARTS.map(p=>{const P=PART[p],w=surfOf(S[p])||P.list[0];return `<li><span class="sw" style="${wallSwatch(w)}" aria-hidden="true"></span><span class="t">${P.name}<small>「${w.name}」・${S[P.own].length}種類持ってる</small></span><button class="ghost" data-wshop="${P.name}">変える</button></li>`}).join('')+
       own.map(it=>{const p=has(S,it.id);
       return `<li>${sw(it)}<span class="t">${it.name}<small>${p?'部屋に置いてある':'片付けてある'}${it.id==='plant'?'・育ち具合 '+Math.min(7,S.plant.n)+'/7'+(S.plant.last===dayKey()?'（今日は水やり済み）':''):''}</small></span><span class="btns">`+
@@ -1966,7 +1966,7 @@ function drawSheet(){
       `<div class="lofi"><span><b>BGM「まどろみ」</b><br><small>懐かしくて少し不思議な、ゆっくりした曲。レコードを流している間は止まるよ</small></span><button class="go" id="bgmBtn">${S.bgmOn?'オフにする':'オンにする'}</button></div>`+
       `<div class="lofi"><span><b>環境音</b><br><small>街の音、車、電車、人の声、風や雨、鳥やカラス。時間と天気で変わるよ</small></span><button class="go" id="ambBtn">${S.ambOn?'オフにする':'オンにする'}</button></div>`+
       `<div class="lofi"><span><b>テレビの動画の映し方</b><br><small>${S.ytFit==='f'?'まっすぐ：画面の中にまっすぐ収める':'立体：テレビの傾きに合わせて、そこにあるみたいに映す'}</small></span><button class="ghost" id="ytFitBtn">${S.ytFit==='f'?'立体にする':'まっすぐにする'}</button></div>`+
-      `<button class="ghost" id="setReset">最初の設定に戻す</button><small class="note" style="display:block;text-align:center;margin-top:10px">バージョン 1月2日 ④</small></div>`;
+      `<button class="ghost" id="setReset">最初の設定に戻す</button><small class="note" style="display:block;text-align:center;margin-top:10px">バージョン 1月2日 ⑤</small></div>`;
   }
   $('shBody').innerHTML=h;
   if(tab==='tv'){if(S.tvUrl){$('tvShow').textContent=S.tvUrl;$('tvLink').setAttribute('href',S.tvUrl)}$('tvUrl').value=S.tvDraft||''}
@@ -2017,6 +2017,7 @@ $('shBody').addEventListener('click',e=>{
   if(b.dataset.surf){const w=surfOf(b.dataset.surf);if(w)setSurfNow(w.id,PART[w.part].name+'を「'+w.name+'」に'+PART[w.part].did+'よ');return}
   if(b.dataset.wshop){shopCat=CATPART[b.dataset.wshop]?b.dataset.wshop:'壁紙';tab='s';drawSheet();return}
   if(b.dataset.buy){buy(b.dataset.buy);return}
+  if(b.dataset.bed){S.bedOff=!S.bedOff;toast(S.bedOff?'ベッドを片付けたよ':'ベッドを置いたよ');render();save();return}
   if(b.dataset.move){startMove(b.dataset.move);return}
   if(b.dataset.rec){openRecord();return}
   if(b.dataset.claim){const i=S.active.findIndex(x=>x.id===b.dataset.claim);const m=S.active[i];if(!m||!m.d)return;
@@ -2270,13 +2271,19 @@ $('pvBuy').addEventListener('click',()=>buy(preview));
 /* moving furniture */
 let moving=null;
 const NAMES=Object.assign({bed:'ベッド'},Object.fromEntries(ITEMS.map(i=>[i.id,i.name])));
-function drawMove(){$('mv').hidden=!moving;if(!moving)return;$('mvT').textContent=NAMES[moving]+'を移動中。家具をドラッグして動かしてね';$('mvPut').hidden=moving==='bed'}
-function startMove(id){if(preview)endPreview(false);moving=id;tab=null;drawSheet();scene3&&scene3.setMoving(id);drawMove()}
+function drawMove(){$('mv').hidden=!moving;if(!moving)return;$('mvT').textContent=NAMES[moving]+'を移動中。家具をドラッグして動かしてね';$('mvPut').hidden=false}
+let actsId=null;
+function pieceMenu(id){actsId=id;$('actsT').textContent=NAMES[id]+'をどうする？';$('actA').textContent=id==='tv'?'画面を開く':'座る';$('acts').hidden=false}
+function actsClose(){actsId=null;$('acts').hidden=true}
+function startMove(id){actsClose();if(preview)endPreview(false);moving=id;tab=null;drawSheet();scene3&&scene3.setMoving(id);drawMove()}
 function endMove(){moving=null;scene3&&scene3.setMoving(null);drawMove();save()}
 $('mvRot').addEventListener('click',()=>{scene3&&scene3.rotate();bump('rotates');save()});
 $('mvBack').addEventListener('click',()=>{if(moving&&scene3){scene3.resetLay(moving);save()}});
 $('ytBig').addEventListener('click',()=>ytBig(false));
-$('mvPut').addEventListener('click',()=>{const id=moving;if(!id||id==='bed')return;endMove();S.placed=S.placed.filter(x=>x!==id);if(id==='record'){S.recOn=false;stopLofi()}if(id==='tv')S.tvOn=false;toast(NAMES[id]+'を片付けたよ');render();save()});
+$('actA').addEventListener('click',()=>{const id=actsId;actsClose();if(id==='tv')openTV();else if(id==='bean'&&scene3&&scene3.sit)scene3.sit()});
+$('actMv').addEventListener('click',()=>{const id=actsId;if(id)startMove(id)});
+$('actX').addEventListener('click',actsClose);
+$('mvPut').addEventListener('click',()=>{const id=moving;if(!id)return;if(id==='bed'){endMove();S.bedOff=true;toast('ベッドを片付けたよ');render();save();return}endMove();S.placed=S.placed.filter(x=>x!==id);if(id==='record'){S.recOn=false;stopLofi()}if(id==='tv')S.tvOn=false;toast(NAMES[id]+'を片付けたよ');render();save()});
 $('mvDone').addEventListener('click',()=>{endMove();toast('置けたよ')});
 
 function shuffleWeather(manual){let w,n=0;do{w=pickW();n++}while(w===S.weather&&n<20);S.weather=w;nextAt=Date.now()+CYCLE;if(manual)bump('shuffles');render();save(false)}
