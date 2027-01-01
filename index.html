@@ -24,6 +24,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 .ytbox{position:fixed;left:0;top:0;width:624px;height:400px;transform-origin:0 0;z-index:2;background:#000;border-radius:4px;overflow:hidden}
 .ytbox[hidden]{display:none}.ytbox iframe,.ytbox #ytFrame{width:100%;height:100%;border:0;display:block}
 .ytbox.p3:not(.mini):not(.big){overflow:visible;border-radius:0;background:transparent}
+.recbox{position:fixed;left:calc(12px + var(--sl));bottom:calc(92px + var(--sb));width:150px;z-index:2;border-radius:10px;overflow:hidden;background:#111;box-shadow:0 8px 24px rgba(0,0,0,.35)}.recbox[hidden]{display:none}.recbox #recFrame,.recbox iframe{width:150px;height:84px;display:block;border:0}.recbox span{display:block;font-size:11px;color:#f3ead8;padding:2px 8px;background:#2a2320}
 .ytbox.mini{transform:none!important;left:auto;top:auto;right:calc(12px + var(--sr));bottom:calc(92px + var(--sb));width:min(46vw,300px);height:auto;aspect-ratio:16/9;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .ytbox.big{transform:none!important;left:50%;top:50%;width:min(92vw,980px);height:auto;aspect-ratio:16/9;translate:-50% -55%;z-index:6;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .ytbig{position:fixed;z-index:7;left:50%;translate:-50% 0;bottom:calc(96px + var(--sb))}.ytbig[hidden]{display:none}
@@ -271,6 +272,7 @@ li img,.sw{width:54px;height:54px;flex:none;border-radius:12px;display:grid;plac
     <button class="t-set" id="tab-set" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10.3 2h3.4l.6 2.7 2 .9 2.4-1.5 2.4 2.4-1.5 2.4.9 2 2.7.6v3.4l-2.7.6-.9 2 1.5 2.4-2.4 2.4-2.4-1.5-2 .9-.6 2.7h-3.4l-.6-2.7-2-.9-2.4 1.5-2.4-2.4 1.5-2.4-.9-2L1.5 13.7v-3.4l2.7-.6.9-2-1.5-2.4L6 2.9l2.4 1.5 2-.9zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7z"/></svg>設定</button>
   </div>
 </nav>
+<div class="recbox" id="recBox" hidden><div id="recFrame"></div><span>♪ レコード</span></div>
 <div class="ytbox" id="ytBox" hidden><div id="ytFrame"></div></div><button class="go ytbig" id="ytBig" hidden>部屋に戻す</button>
 <div class="toast" id="toast" role="status"></div>
 <div class="gx" id="gx" hidden aria-live="polite"><div class="gxstage" id="gxStage"><div class="gxrays"></div><div class="gxlight"></div>
@@ -2012,10 +2014,10 @@ function drawSheet(){
   }else if(tab==='rec'){
     const has1=!!S.recUrl;
     h=`<div class="rec"><div class="lofi"><span><b>オリジナル曲「ひだまり」</b><br><small>ゆったりしたローファイ。レコードから音だけ流れるよ</small></span><button class="go" id="lofiBtn">${lofiOn?'曲を止める':'曲を再生'}</button></div>`+
-      (has1?`<div class="now"><span>レコードに載せてる曲</span><span class="url" id="recShow"></span><a id="recLink" target="_blank" rel="noopener noreferrer">YouTubeで聴く</a><span class="btns"><button class="ghost" id="recStop">${S.recOn?'レコードを止める':'レコードを回す'}</button><button class="ghost" id="recClear">曲を外す</button></span></div>`:'')+
+      (has1?`<div class="now"><span>レコードに載せてる曲</span><span class="url" id="recShow"></span><a id="recLink" target="_blank" rel="noopener noreferrer">YouTubeで開く</a><span class="btns"><button class="ghost" id="recStop">${S.recOn?'レコードを止める':'レコードを回す'}</button><button class="ghost" id="recClear">曲を外す</button></span></div>`:'')+
       `<label for="recUrl">YouTubeのリンクを貼ってね</label><input id="recUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…">`+
       `<span class="err" id="recErr" role="alert"></span><button class="go" id="recSave">レコードに載せる</button>`+
-      `<p class="note">YouTubeの音は、この試作品の中では流せないしくみになっています。「YouTubeで聴く」を押すとYouTubeが開いて、そっちで再生されます。レコードはそのあいだ回り続けます。</p></div>`;
+      `<p class="note">載せた曲は、この部屋で流れるよ。レコードのパチパチという針の音を重ねて、レコードで聴いてる感じにしてるよ。左下の小さな画面で一時停止もできる。流れないときは「YouTubeで開く」で聴いてね。</p></div>`;
   }else if(tab==='tv'){
     h=`<div class="rec">`+
       `<div class="lofi"><span><b>電源</b><br><small>${S.tvOn?'点いてる':'消えてる'}</small></span><button class="go" id="tvPower">${S.tvOn?'電源を切る':'電源を入れる'}</button></div>`+
@@ -2033,7 +2035,7 @@ function drawSheet(){
       `<div class="lofi"><span><b>BGM「まどろみ」</b><br><small>懐かしくて少し不思議な、ゆっくりした曲。レコードを流している間は止まるよ</small></span><button class="go" id="bgmBtn">${S.bgmOn?'オフにする':'オンにする'}</button></div>`+
       `<div class="lofi"><span><b>環境音</b><br><small>街の音、車、電車、人の声、風や雨、鳥やカラス。時間と天気で変わるよ</small></span><button class="go" id="ambBtn">${S.ambOn?'オフにする':'オンにする'}</button></div>`+
       `<div class="lofi"><span><b>テレビの動画の映し方</b><br><small>${S.ytFit==='f'?'まっすぐ：画面の中にまっすぐ収める':'立体：テレビの傾きに合わせて、そこにあるみたいに映す'}</small></span><button class="ghost" id="ytFitBtn">${S.ytFit==='f'?'立体にする':'まっすぐにする'}</button></div>`+
-      `<button class="ghost" id="setReset">最初の設定に戻す</button><small class="note" style="display:block;text-align:center;margin-top:10px">バージョン 1月2日 ⑥</small></div>`;
+      `<button class="ghost" id="setReset">最初の設定に戻す</button><small class="note" style="display:block;text-align:center;margin-top:10px">バージョン 1月2日 ⑦</small></div>`;
   }
   $('shBody').innerHTML=h;
   if(tab==='tv'){if(S.tvUrl){$('tvShow').textContent=S.tvUrl;$('tvLink').setAttribute('href',S.tvUrl)}$('tvUrl').value=S.tvDraft||''}
@@ -2043,7 +2045,7 @@ function drawSheet(){
   }
 }
 
-function render(){try{ytSync()}catch(e){}checkMissions();drawEnv();$('pts').textContent=S.pts;drawSheet();drawPreview();drawMove();scene3&&scene3.sync();scene3&&scene3.setCats&&scene3.setCats(S.petsOut);if(scene3)scene3.setPlant(S.plant.n,plantDroop());if(scene3)for(const p of PARTS)scene3.setSurf(p,isSurf(preview)&&surfOf(preview).part===p?preview:S[p])}
+function render(){try{ytSync()}catch(e){}try{recSync()}catch(e){}checkMissions();drawEnv();$('pts').textContent=S.pts;drawSheet();drawPreview();drawMove();scene3&&scene3.sync();scene3&&scene3.setCats&&scene3.setCats(S.petsOut);if(scene3)scene3.setPlant(S.plant.n,plantDroop());if(scene3)for(const p of PARTS)scene3.setSurf(p,isSurf(preview)&&surfOf(preview).part===p?preview:S[p])}
 
 function openTab(k){if(moving)endMove();if(preview&&k!=='s')endPreview(false);tab=k==='room'?null:k;drawSheet();$('hint').style.opacity=0}
 for(const k of['room','m','s','g','i','set'])$('tab-'+k).addEventListener('click',()=>openTab(tab===k?'room':k));
@@ -2130,7 +2132,7 @@ const ytIdOf=u=>{try{const x=new URL(u);let id='';if(x.hostname==='youtu.be')id=
 const ytListOf=u=>{try{const l=new URL(u).searchParams.get('list')||'';return /^[\w-]{10,64}$/.test(l)?l:''}catch(e){return ''}};
 let ytState='idle',ytP=null,ytCur='',ytBad='',ytBigOn=false,ytPlaying=false;
 function ytLoad(){if(ytState!=='idle'||!document.head)return;ytState='loading';const to=setTimeout(()=>{if(ytState==='loading'){ytState='blocked';ytSync();if(tab==='tv')drawSheet()}},9000);
-  window.onYouTubeIframeAPIReady=()=>{clearTimeout(to);ytState='ok';ytSync();if(tab==='tv')drawSheet()};
+  window.onYouTubeIframeAPIReady=()=>{clearTimeout(to);ytState='ok';ytSync();try{recSync()}catch(e){}if(tab==='tv')drawSheet()};
   const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.async=true;sc.onerror=()=>{clearTimeout(to);ytState='blocked';ytSync();if(tab==='tv')drawSheet()};document.head.appendChild(sc)}
 function ytWant(){return has(S,'tv')&&S.tvOn&&!!S.tvUrl&&(ytIdOf(S.tvUrl)||ytListOf(S.tvUrl))&&ytBad!==S.tvUrl}
 function ytSync(){const want=ytWant();if(!want){if(ytP&&ytP.pauseVideo)try{ytP.pauseVideo()}catch(e){}ytShow(false);return}
@@ -2141,6 +2143,19 @@ function ytSync(){const want=ytWant();if(!want){if(ytP&&ytP.pauseVideo)try{ytP.p
         onStateChange:e=>{ytPlaying=e.data===1;if(ytPlaying){if(typeof stopDream==='function')stopDream()}else if((e.data===2||e.data===0)&&S.bgmOn&&!lofiOn&&typeof playDream==='function')playDream()}}})}
   else if(ytCur!==S.tvUrl){ytCur=S.tvUrl;try{if(list)ytP.cuePlaylist({listType:'playlist',list});else ytP.cueVideoById(id)}catch(e){}}
   ytShow(true)}
+let recP=null,recCur='',recBad='',recPlaying=false,recCr=null;
+function recWant(){return has(S,'record')&&S.recOn&&!!S.recUrl&&(ytIdOf(S.recUrl)||ytListOf(S.recUrl))&&recBad!==S.recUrl}
+function recCrackle(on){if(on){if(recCr||!ensureAC()||!noiseBuf)return;AC.resume&&AC.resume();recCr=AC.createBufferSource();recCr.buffer=noiseBuf;recCr.loop=true;const g=AC.createGain();g.gain.value=.55;recCr.connect(g);g.connect(master);recCr.start()}
+  else if(recCr){try{recCr.stop()}catch(e){}recCr=null}}
+function recSync(){const want=recWant(),box=$('recBox');if(!want){if(recP&&recP.pauseVideo)try{recP.pauseVideo()}catch(e){}box.hidden=true;recCrackle(false);return}
+  box.hidden=(tab==='s'||tab==='g');
+  if(ytState==='idle'){ytLoad();return}if(ytState!=='ok'||!window.YT||!YT.Player)return;
+  const id=ytIdOf(S.recUrl),list=ytListOf(S.recUrl);
+  if(!recP){recCur=S.recUrl;recP=new YT.Player('recFrame',{width:150,height:84,videoId:id||undefined,playerVars:Object.assign({playsinline:1,rel:0,controls:1,autoplay:1},list?{listType:'playlist',list}:{}),
+      events:{onReady:()=>{try{recP.playVideo()}catch(e){}},onError:e=>{if(e&&(e.data===101||e.data===150||e.data===100)){recBad=S.recUrl;box.hidden=true;toast(e.data===100?'この曲は見つからなかった。リンクを確かめてね':'この曲は他のサイトで流せない設定。「YouTubeで開く」で聴いてね');if(tab==='rec')drawSheet()}},
+        onStateChange:e=>{recPlaying=e.data===1;recCrackle(recPlaying);if(recPlaying){if(typeof stopDream==='function')stopDream();if(lofiOn)stopLofi()}else if(e.data===0&&S.bgmOn&&!lofiOn)playDream()}}})}
+  else if(recCur!==S.recUrl){recCur=S.recUrl;try{if(list)recP.loadPlaylist({listType:'playlist',list});else recP.loadVideoById(id)}catch(e){}}
+  else if(!recPlaying&&recP.playVideo){try{recP.playVideo()}catch(e){}}}
 let ytShown=false;function ytShow(on){ytShown=on;$('ytBox').hidden=!on;$('ytBig').hidden=!(on&&ytBigOn);if(!on&&ytBigOn){ytBigOn=false;$('ytBox').classList.remove('big')}}
 function ytBig(on){ytBigOn=on;$('ytBox').classList.toggle('big',on);$('ytBig').hidden=!on}
 (function ytPlace(){requestAnimationFrame(ytPlace);if(!ytShown||ytBigOn)return;const q=scene3&&scene3.tvQuad&&scene3.tvQuad(),b=$('ytBox');
@@ -2199,7 +2214,7 @@ function playLofi(){
   bump('music');
   AC.resume&&AC.resume();setVol();
   crackle=AC.createBufferSource();crackle.buffer=noiseBuf;crackle.loop=true;const cg=AC.createGain();cg.gain.value=.5;crackle.connect(cg);cg.connect(master);crackle.start();
-  stopDream();nextT=AC.currentTime+.1;step8=0;lofiOn=true;clearInterval(lofiTimer);lofiTimer=setInterval(schedule,60);schedule();
+  stopDream();if(recP&&recP.pauseVideo)try{recP.pauseVideo()}catch(e){}nextT=AC.currentTime+.1;step8=0;lofiOn=true;clearInterval(lofiTimer);lofiTimer=setInterval(schedule,60);schedule();
   if(!has(S,'record'))toast('レコードプレーヤーを置くと、レコードが回るよ');
 }
 function stopLofi(){const was=lofiOn;lofiOn=false;clearInterval(lofiTimer);try{crackle&&crackle.stop()}catch(e){}crackle=null;if(was&&S.bgmOn&&!document.hidden)setTimeout(()=>{if(!lofiOn)playDream()},1200)}
