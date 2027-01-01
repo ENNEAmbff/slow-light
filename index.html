@@ -21,7 +21,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 /* the real YouTube player, laid over the TV screen in perspective so it looks like it plays on the set */
 .view,#view,nav,.top,.hud,.sheet .shh,.gx{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}
-.ytbox{position:fixed;left:0;top:0;width:624px;height:400px;transform-origin:0 0;z-index:3;background:#000;border-radius:4px;overflow:hidden}
+.ytbox{position:fixed;left:0;top:0;width:624px;height:400px;transform-origin:0 0;z-index:2;background:#000;border-radius:4px;overflow:hidden}
 .ytbox[hidden]{display:none}.ytbox iframe,.ytbox #ytFrame{width:100%;height:100%;border:0;display:block}
 .ytbox.mini{transform:none!important;left:auto;top:auto;right:calc(12px + var(--sr));bottom:calc(92px + var(--sb));width:min(46vw,300px);height:auto;aspect-ratio:16/9;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .ytbox.big{transform:none!important;left:50%;top:50%;width:min(92vw,980px);height:auto;aspect-ratio:16/9;translate:-50% -55%;z-index:6;box-shadow:0 20px 60px rgba(0,0,0,.5)}
@@ -1194,7 +1194,7 @@ function build3D(){
   let tvPool,tvTex,tvG,tvScr=null,barG,barTex,barKey='';
   const tvQuad=()=>{if(!tvScr||!F.tv.visible||shopping)return null;tvScr.updateMatrixWorld();const c=new T.Vector3().setFromMatrixPosition(tvScr.matrixWorld),n=new T.Vector3(0,0,1).transformDirection(tvScr.matrixWorld);
     const toCam=cam.position.clone().sub(c).normalize();if(Math.abs(n.dot(toCam))<.12)return null;const r=R.domElement.getBoundingClientRect(),out=[];
-    for(const [x,y] of[[-.39,.25],[.39,.25],[.39,-.25],[-.39,-.25]]){const v=new T.Vector3(x,y,0).applyMatrix4(tvScr.matrixWorld).project(cam);if(v.z>1||v.z<-1||Math.abs(v.x)>2.5||Math.abs(v.y)>2.5)return null;out.push([r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height])}
+    for(const [x,y] of[[-.39,.25],[.39,.25],[.39,-.25],[-.39,-.25]]){const v=new T.Vector3(x,y,0).applyMatrix4(tvScr.matrixWorld).project(cam);if(v.z>1||v.z<-1||Math.abs(v.x)>6||Math.abs(v.y)>6)return null;out.push([r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height])}
     // put the corners in the order the eye sees them: the upper pair by height, then left before right
     let [a,b,c2,d]=out;if(a[0]>b[0]){[a,b]=[b,a];[c2,d]=[d,c2]}if(a[1]>d[1]){[a,d]=[d,a];[b,c2]=[c2,b]}
     const area=Math.abs((b[0]-a[0])*(d[1]-a[1])-(d[0]-a[0])*(b[1]-a[1]));if(area<600)return null;return [a,b,c2,d]};
@@ -2056,9 +2056,9 @@ function ytBig(on){ytBigOn=on;$('ytBox').classList.toggle('big',on);$('ytBig').h
 (function ytPlace(){requestAnimationFrame(ytPlace);if(!ytShown||ytBigOn)return;const q=scene3&&scene3.tvQuad&&scene3.tvQuad(),b=$('ytBox');
   if(tab==='s'||tab==='g'){b.style.visibility='hidden';return}b.style.visibility='visible';
   if(!q){if(!b.classList.contains('mini')){b.classList.add('mini');b.style.transform=''}return}if(b.classList.contains('mini'))b.classList.remove('mini');const W=624,H=400,[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=q;
-  const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;if(Math.abs(den)<1e-6)return;
-  const a13=(dx3*dy2-dx2*dy3)/den,a23=(dx1*dy3-dx3*dy1)/den,a11=x1-x0+a13*x1,a12=y1-y0+a13*y1,a21=x3-x0+a23*x3,a22=y3-y0+a23*y3;
-  b.style.transform=`matrix3d(${a11/W},${a12/W},0,${a13/W},${a21/H},${a22/H},0,${a23/H},0,0,1,0,${x0},${y0},0,1)`})();
+  // iPhone draws the video wrongly under a full perspective warp, so fit a flat slanted rectangle to the TV's four corners
+  const ux=((x1-x0)+(x2-x3))/2,uy=((y1-y0)+(y2-y3))/2,vx=((x3-x0)+(x2-x1))/2,vy=((y3-y0)+(y2-y1))/2,cx=(x0+x1+x2+x3)/4,cy=(y0+y1+y2+y3)/4;
+  b.style.transform=`matrix(${ux/W},${uy/W},${vx/H},${vy/H},${cx-(ux+vx)/2},${cy-(uy+vy)/2})`})();
 /* the record's own tune: a slow, soft lo-fi loop made right here with the browser's sound */
 let AC=null,master=null,lofiOn=false,lofiTimer=0,nextT=0,step8=0,crackle=null,noiseBuf=null;
 const CHORDS=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]];
