@@ -23,6 +23,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}
 .ytbox{position:fixed;left:0;top:0;width:624px;height:400px;transform-origin:0 0;z-index:3;background:#000;border-radius:4px;overflow:hidden}
 .ytbox[hidden]{display:none}.ytbox iframe,.ytbox #ytFrame{width:100%;height:100%;border:0;display:block}
+.ytbox.mini{transform:none!important;left:auto;top:auto;right:calc(12px + var(--sr));bottom:calc(92px + var(--sb));width:min(46vw,300px);height:auto;aspect-ratio:16/9;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .ytbox.big{transform:none!important;left:50%;top:50%;width:min(92vw,980px);height:auto;aspect-ratio:16/9;translate:-50% -55%;z-index:6;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .ytbig{position:fixed;z-index:7;left:50%;translate:-50% 0;bottom:calc(96px + var(--sb))}.ytbig[hidden]{display:none}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--paper);font-weight:700;padding:20px;text-align:center}
@@ -1114,7 +1115,7 @@ function build3D(){
     const p=new T.Mesh(new T.PlaneGeometry(.85,1.13),mk('#ffffff',1,{map:tex}));p.position.set(-2.98,1.85,-1.75);p.rotation.y=Math.PI/2;g.add(p)}
   // the plant grows a little each day it is watered (like Viridi's slow, real-time succulents): new leaves, then flowers.
   // Left alone for a few days its leaves only droop a little; it never dies.
-  let plantFol=null,waterT=0;const plantLeaves=[],plantExtra=[],plantFlowers=[],waterDrops=[];
+  let plantFol=null,waterT=0,plantInit=false;const plantLeaves=[],plantExtra=[],plantFlowers=[],waterDrops=[];
   {const g=grp('plant');const X=2.62,Z=-2.5;
     for(let i=0;i<3;i++){const a=i/3*Math.PI*2+.4;leg(g,X+Math.cos(a)*.12,Z+Math.sin(a)*.12,.36,P.brownD,Math.cos(a),Math.sin(a))}
     cyl(g,.16,.16,.03,P.brownD,X,.37,Z,24);
@@ -1133,9 +1134,12 @@ function build3D(){
     const dm=new T.MeshBasicMaterial({color:'#9cc4e4',transparent:true,opacity:.85});
     for(let i=0;i<9;i++){const d=new T.Mesh(new T.SphereGeometry(.016,8,6),dm);d.scale.y=1.6;d.visible=false;d.userData={x:(RB()-.5)*.34,z:(RB()-.5)*.34,o:RB()};plantFol.add(d);waterDrops.push(d)}}
   function setPlant(n,droop){const st=Math.min(7,n);plantFol.scale.setScalar(.86+st*.075);
-    plantExtra.forEach((p,i)=>p.visible=st>=2+i);
-    const nf=st>=7?5:st>=6?4:st>=5?2:0;plantFlowers.forEach((p,i)=>p.visible=i<nf);
-    plantLeaves.forEach(l=>l.rotation.x=l.userData.t+(droop?.38:0))}
+    // a leaf or flower that is new today unfolds slowly from the pot instead of popping in (Leafy Corner's leaf-by-leaf growth)
+    const calm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const show=(p,on)=>{if(on&&!p.visible&&plantInit&&!calm){p.userData.g=0;p.scale.setScalar(.001)}p.visible=on};
+    plantExtra.forEach((p,i)=>show(p,st>=2+i));
+    const nf=st>=7?5:st>=6?4:st>=5?2:0;plantFlowers.forEach((p,i)=>show(p,i<nf));
+    plantLeaves.forEach(l=>l.rotation.x=l.userData.t+(droop?.38:0));plantInit=true}
   {const g=grp('rug');const R0=.6,Z0=-.6;
     disc(g,1.55,'#d8a25a',R0,.012,Z0).scale.y=.7;disc(g,1.42,P.red,R0,.014,Z0).scale.y=.7;disc(g,1.32,'#e8c48c',R0,.016,Z0).scale.y=.7;
     disc(g,.8,P.orange,R0,.018,Z0).scale.y=.7;
@@ -1189,11 +1193,11 @@ function build3D(){
 
   let tvPool,tvTex,tvG,tvScr=null,barG,barTex,barKey='';
   const tvQuad=()=>{if(!tvScr||!F.tv.visible||shopping)return null;tvScr.updateMatrixWorld();const c=new T.Vector3().setFromMatrixPosition(tvScr.matrixWorld),n=new T.Vector3(0,0,1).transformDirection(tvScr.matrixWorld);
-    const toCam=cam.position.clone().sub(c).normalize();if(Math.abs(n.dot(toCam))<.28)return null;const r=R.domElement.getBoundingClientRect(),out=[];
-    for(const [x,y] of[[-.39,.25],[.39,.25],[.39,-.25],[-.39,-.25]]){const v=new T.Vector3(x,y,0).applyMatrix4(tvScr.matrixWorld).project(cam);if(v.z>1||v.z<-1||Math.abs(v.x)>1.05||Math.abs(v.y)>1.05)return null;out.push([r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height])}
+    const toCam=cam.position.clone().sub(c).normalize();if(Math.abs(n.dot(toCam))<.12)return null;const r=R.domElement.getBoundingClientRect(),out=[];
+    for(const [x,y] of[[-.39,.25],[.39,.25],[.39,-.25],[-.39,-.25]]){const v=new T.Vector3(x,y,0).applyMatrix4(tvScr.matrixWorld).project(cam);if(v.z>1||v.z<-1||Math.abs(v.x)>2.5||Math.abs(v.y)>2.5)return null;out.push([r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height])}
     // put the corners in the order the eye sees them: the upper pair by height, then left before right
     let [a,b,c2,d]=out;if(a[0]>b[0]){[a,b]=[b,a];[c2,d]=[d,c2]}if(a[1]>d[1]){[a,d]=[d,a];[b,c2]=[c2,b]}
-    const area=Math.abs((b[0]-a[0])*(d[1]-a[1])-(d[0]-a[0])*(b[1]-a[1]));if(area<900)return null;return [a,b,c2,d]};
+    const area=Math.abs((b[0]-a[0])*(d[1]-a[1])-(d[0]-a[0])*(b[1]-a[1]));if(area<600)return null;return [a,b,c2,d]};
   // a see-through screen held in a slim champagne metal frame that stands on the floor
   {const g=grp('tv');const X=-.4,Z=.82,K=1.55,SY=1.05,W=.78*K,H=.5*K;
     const met=mk('#b3afa4',1,{metalness:.82,roughness:.3}),dark=mk('#3a3d42',1,{metalness:.35,roughness:.45});
@@ -1718,7 +1722,7 @@ function build3D(){
   function dustTick(dt,now){if(dustQ&&now>=dustQ.at){puff(dustQ.id);dustQ=null}
     for(const p of puffs){const u=p.userData;if(u.t>=u.life||!p.visible){p.visible=false;continue}u.t+=dt;const q=Math.min(1,u.t/u.life),e=1-Math.pow(1-q,3);
       p.position.set(u.x+u.dx*e,.03+q*.12,u.z+u.dz*e);p.scale.set(u.s*(1+e*1.6),u.s*(.5+e*.6),u.s*(1+e*1.6));p.material.opacity=u.o*(1-q)*Math.min(1,u.t*12);if(q>=1)p.visible=false}}
-  function setMoving(id){const was=moving;if(was&&was!==id){sfx('thud',WT[was]||.5,underOf(was));if(!still&&was!=='rug')dustQ={id:was,at:performance.now()+140}}if(id&&id!==was)sfx('lift');moving=id;setMode(mode);applyLayout();if(id&&mode==='fp')faceTo(id)}
+  function setMoving(id){const was=moving;if(was&&was!==id){sfx('thud',WT[was]||.5,underOf(was));if(!still&&was!=='rug')dustQ={id:was,at:performance.now()+140}}if(id&&id!==was)sfx('lift',WT[id]||.5,(id==='rug'||id==='d_cloud'||id==='d_grass')?'soft':'wood');moving=id;setMode(mode);applyLayout();if(id&&mode==='fp')faceTo(id)}
   function rotate(){if(!moving)return;const L=lay(moving);S.layout[moving]=clampLay(moving,L.x,L.z,((L.r||0)+1)%4);applyLayout()}
   function resetLay(id){delete S.layout[id];applyLayout()}
   const bboxOf=id=>{const b=new T.Box3();F[id].updateMatrixWorld(true);for(const c of F[id].children)if(c!==lampPool&&c!==lampHit&&c!==tvPool)b.expandByObject(c);return b};
@@ -1821,6 +1825,7 @@ function build3D(){
       if(c.smokeT>0){c.smokeT=Math.max(0,c.smokeT-dt);const k=c.smokeT/3,e2=3-c.smokeT;c.sm.opacity=k*.32;
         c.smoke.forEach((p,i)=>{const q=Math.max(0,e2*.32-i*.12);p.visible=k>.02&&q>0&&q<1;p.position.set(.62+Math.sin(q*7+i)*.018,.56+q*.3,-2.9);p.scale.setScalar(.5+q*2.2)})}
       else if(c.smoke[0].visible)c.smoke.forEach(p=>p.visible=false)}
+    if(waterT<=.9)for(const p of plantExtra.concat(plantFlowers)){const u=p.userData;if(u.g==null||u.g>=1)continue;u.g=Math.min(1,u.g+dt/2.6);const e=Math.max(.001,1-Math.pow(1-u.g,3));p.scale.set(e,Math.max(.001,e*(.6+.4*e)),e);if(u.g>=1)p.scale.setScalar(1)}
     if(waterT>0){waterT=Math.max(0,waterT-dt);const k=waterT/1.8;waterDrops.forEach(d=>{const q=(now*.0016+d.userData.o)%1;d.visible=k>.15;d.position.set(d.userData.x,1.0-q*.95,d.userData.z)});plantFol.rotation.z=Math.sin(now*.018)*.05*k;plantFol.rotation.x=Math.sin(now*.013)*.03*k;if(!waterT){waterDrops.forEach(d=>d.visible=false);plantFol.rotation.z=plantFol.rotation.x=0}}
     catTick(dt,now,still);dreamTick(dt,now,still);envTick(now);
     moveCars(still?0:dt,cur.lit);moveTrain(now,still?0:dt);if(!still)jib.rotation.y+=dt*.05;tipMat.opacity=(.35+cur.lit*.65)*(Math.sin(now*.003)>0?1:.25);
@@ -2049,7 +2054,8 @@ function ytSync(){const want=ytWant();if(!want){if(ytP&&ytP.pauseVideo)try{ytP.p
 let ytShown=false;function ytShow(on){ytShown=on;$('ytBox').hidden=!on;$('ytBig').hidden=!(on&&ytBigOn);if(!on&&ytBigOn){ytBigOn=false;$('ytBox').classList.remove('big')}}
 function ytBig(on){ytBigOn=on;$('ytBox').classList.toggle('big',on);$('ytBig').hidden=!on}
 (function ytPlace(){requestAnimationFrame(ytPlace);if(!ytShown||ytBigOn)return;const q=scene3&&scene3.tvQuad&&scene3.tvQuad(),b=$('ytBox');
-  if(!q||tab==='s'||tab==='g'){b.style.visibility='hidden';return}b.style.visibility='visible';const W=624,H=400,[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=q;
+  if(tab==='s'||tab==='g'){b.style.visibility='hidden';return}b.style.visibility='visible';
+  if(!q){if(!b.classList.contains('mini')){b.classList.add('mini');b.style.transform=''}return}if(b.classList.contains('mini'))b.classList.remove('mini');const W=624,H=400,[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=q;
   const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;if(Math.abs(den)<1e-6)return;
   const a13=(dx3*dy2-dx2*dy3)/den,a23=(dx1*dy3-dx3*dy1)/den,a11=x1-x0+a13*x1,a12=y1-y0+a13*y1,a21=x3-x0+a23*x3,a22=y3-y0+a23*y3;
   b.style.transform=`matrix3d(${a11/W},${a12/W},0,${a13/W},${a21/H},${a22/H},0,${a23/H},0,0,1,0,${x0},${y0},0,1)`})();
@@ -2138,7 +2144,8 @@ function stopDream(){if(!dm)return;clearInterval(dmTimer);const d=dm;dm=null;d.o
 function sfx(kind,w=.5,srf='wood'){if(!AC||!amb||!brownBuf)return;const t=AC.currentTime;
   const tone=(f0,f1,dur,peak,type='sine',at=0)=>{const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t+at);o.frequency.exponentialRampToValueAtTime(f1,t+at+dur);const g=gainN(0);o.connect(g);g.connect(amb.out);env(g,t+at,.006,dur*.2,dur*.8,peak);o.start(t+at);o.stop(t+at+dur+.05)};
   const hiss=(buf,f,q,dur,peak,at=0)=>{const s=AC.createBufferSource();s.buffer=buf;s.loop=true;const g=gainN(0);s.connect(bp(f,q)).connect(g);g.connect(amb.out);env(g,t+at,.01,dur*.6,dur*.4,peak);s.start(t+at);s.stop(t+at+dur+.05)};
-  if(kind==='lift'){tone(300,520,.14,.12)}
+  // lifting sounds like the piece (from Unpacking: every object has its own pick-up sound): heavy pieces lift low and slow with a little scrape, soft ones rustle
+  if(kind==='lift'){const v=.95+Math.random()*.1;if(srf==='soft'){hiss(whiteBuf,1400*v,.9,.18,.07+w*.05);tone(240*v,300*v,.12,.05)}else{const f0=(380-w*190)*v;tone(f0,f0*1.7,.12+w*.1,.12);if(w>.7)hiss(brownBuf,220,.7,.12,.1+w*.08)}}
   else if(kind==='snap'){const v=.95+Math.random()*.1;tone(1500*v,1300*v,.05,.05,'triangle');tone(760*v-w*200,700*v-w*200,.08,.06)}
   else if(kind==='thud'){const v=.92+Math.random()*.16,f=(150-w*80)*v;
     if(srf==='soft'){tone(f*.8,f*.55,.16,.22+w*.22);hiss(brownBuf,180,.6,.12,.3)}
