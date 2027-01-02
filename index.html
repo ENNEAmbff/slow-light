@@ -24,6 +24,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 .ytbox{position:fixed;left:0;top:0;width:624px;height:400px;transform-origin:0 0;z-index:2;background:#000;border-radius:4px;overflow:hidden}
 .ytbox[hidden]{display:none}.ytbox iframe,.ytbox #ytFrame{width:100%;height:100%;border:0;display:block}
 .ytbox.p3:not(.mini):not(.big){overflow:visible;border-radius:0;background:transparent}
+.vbtn.off{opacity:.55}
 .recbox{position:fixed;left:calc(12px + var(--sl));bottom:calc(92px + var(--sb));width:150px;z-index:2;border-radius:10px;overflow:hidden;background:#111;box-shadow:0 8px 24px rgba(0,0,0,.35)}.recbox[hidden]{display:none}.recbox #recFrame,.recbox iframe{width:150px;height:84px;display:block;border:0}.recbox span{display:block;font-size:11px;color:#f3ead8;padding:2px 8px;background:#2a2320}
 .ytbox.mini{transform:none!important;left:auto;top:auto;right:calc(12px + var(--sr));bottom:calc(92px + var(--sb));width:min(46vw,300px);height:auto;aspect-ratio:16/9;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .ytbox.big{transform:none!important;left:50%;top:50%;width:min(92vw,980px);height:auto;aspect-ratio:16/9;translate:-50% -55%;z-index:6;box-shadow:0 20px 60px rgba(0,0,0,.5)}
@@ -234,7 +235,7 @@ li img,.sw{width:54px;height:54px;flex:none;border-radius:12px;display:grid;plac
   </div>
   <div class="rt">
     <div class="pts" aria-live="polite"><span class="coin" aria-hidden="true">P</span><b id="pts">60</b><span class="pl">ポイント</span></div>
-    <button class="vbtn" id="photoBtn">写真</button>
+    <button class="vbtn" id="lightBtn">電気</button><button class="vbtn" id="photoBtn">写真</button>
     <button class="vbtn" id="modeBtn">上から見る</button>
     <claude-share></claude-share>
   </div>
@@ -610,7 +611,7 @@ const fix=v=>{const s=Object.assign(def(),v||{});for(const k of['owned','placed'
   if(!s.plant||typeof s.plant!=='object')s.plant={n:0,last:''};s.plant.n=Math.max(0,Math.min(99,Number(s.plant.n)||0));if(typeof s.plant.last!=='string')s.plant.last='';
   {const ok=id=>typeof id==='string'&&CATB.some(b=>b.id===id);s.pets=Array.isArray(s.pets)?[...new Set(s.pets.filter(ok))]:['tora'];if(!s.pets.includes('tora'))s.pets.unshift('tora');
     s.petsOut=Array.isArray(s.petsOut)?[...new Set(s.petsOut.filter(id=>ok(id)&&s.pets.includes(id)))].slice(0,3):['tora']}
-  s.candle=!!s.candle;s.tvClear=s.tvClear!==false;s.bedOff=!!s.bedOff;s.tvStyle=s.tvStyle==='flat'?'flat':'frame';s.sbarOn=!!s.sbarOn;s.nc=!!s.nc;s.amb2=!!s.amb2&&!s.nc;s.gameOn=!!s.gameOn;s.recStyle=s.recStyle==='lux'?'lux':'classic';s.ytFit=s.ytFit==='f'?'f':'p';s.gacha=Number.isFinite(s.gacha)&&s.gacha>=0?Math.floor(s.gacha):0;s.bgmOn=s.bgmOn!==false;s.ambOn=s.ambOn!==false;s.amb=Math.min(1,Math.max(0,isFinite(s.amb)?Number(s.amb):.5));
+  s.candle=!!s.candle;s.tvClear=s.tvClear!==false;s.bedOff=!!s.bedOff;s.tvStyle=s.tvStyle==='flat'?'flat':'frame';s.sbarOn=!!s.sbarOn;s.nc=!!s.nc;s.amb2=!!s.amb2&&!s.nc;s.gameOn=!!s.gameOn;s.roomLight=s.roomLight!==false;s.recStyle=s.recStyle==='lux'?'lux':'classic';s.ytFit=s.ytFit==='f'?'f':'p';s.gacha=Number.isFinite(s.gacha)&&s.gacha>=0?Math.floor(s.gacha):0;s.bgmOn=s.bgmOn!==false;s.ambOn=s.ambOn!==false;s.amb=Math.min(1,Math.max(0,isFinite(s.amb)?Number(s.amb):.5));
   s.sens=Math.min(2.5,Math.max(.3,Number(s.sens)||1));s.vol=Math.min(1,Math.max(0,isFinite(s.vol)?Number(s.vol):.6));return s};
 
 let S=def(),tab=null,docRef=null,dbOk=false,tmr=0,nextAt=0,scene3=null;
@@ -1692,15 +1693,15 @@ function build3D(){
     evening:{sun:[-3,2.2,-9],tint:'#f07a3c',ta:.24,sky:'#e8895a',bld:'#7b5e78',lit:.6,patch:'#ffa45e',po:.72,disc:'#f0603c',band:'#f08a4c',bo:.8,star:0,bird:0},
     dusk:{sun:[-3,-.6,-9],tint:'#4a3a7a',ta:.42,sky:'#3a3c78',bld:'#2a2a50',lit:.85,patch:'#9fb2e6',po:0,disc:'#f0603c',band:'#c86a6a',bo:.6,star:.4,bird:0,dv:0},
     night:{sun:[3,8,-9],tint:'#16245a',ta:.56,sky:'#14204a',bld:'#0f1736',lit:1,patch:'#9fb2e6',po:0,disc:'#efe9cf',band:'#2a3a7a',bo:.5,star:1,bird:0}};
-  const cur={sun:new T.Vector3(3,9,-6),tint:C('#ffffff'),ta:0,wt:C('#ffffff'),wa:0,sky:C('#8fc1e3'),bld:C('#6d88a8'),lit:0,patch:C('#fff6dc'),po:.45,rain:0,snow:0,lamp:0,disc:C('#f3c55c'),dv:1,bg:C('#2347a8'),star:0,cl:1,du:0,band:C('#f0a064'),bo:0,bird:0};
-  const tgt={sun:new T.Vector3(),tint:C('#fff'),wt:C('#fff'),sky:C('#fff'),bld:C('#fff'),patch:C('#fff'),disc:C('#fff'),bg:C('#fff'),ta:0,wa:0,lit:0,po:0,rain:0,snow:0,lamp:0,dv:1,star:0,cl:1,du:0,band:C('#fff'),bo:0,bird:0,ov:0};
+  const cur={room:1,sun:new T.Vector3(3,9,-6),tint:C('#ffffff'),ta:0,wt:C('#ffffff'),wa:0,sky:C('#8fc1e3'),bld:C('#6d88a8'),lit:0,patch:C('#fff6dc'),po:.45,rain:0,snow:0,lamp:0,disc:C('#f3c55c'),dv:1,bg:C('#2347a8'),star:0,cl:1,du:0,band:C('#f0a064'),bo:0,bird:0};
+  const tgt={room:1,sun:new T.Vector3(),tint:C('#fff'),wt:C('#fff'),sky:C('#fff'),bld:C('#fff'),patch:C('#fff'),disc:C('#fff'),bg:C('#fff'),ta:0,wa:0,lit:0,po:0,rain:0,snow:0,lamp:0,dv:1,star:0,cl:1,du:0,band:C('#fff'),bo:0,bird:0,ov:0};
   const tmp=C('#fff');
   function setTarget(snap){
     const t=S.time,w=S.weather,e=ENV[t]||ENV.day,on=has(S,'lamp')&&S.lampOn,nt=!!NIGHTISH[t];
     tgt.sun.set(...e.sun);tgt.tint.set(e.tint);tgt.ta=e.ta;
     if(w==='clear')tgt.sky.set(e.sky);else if(nt)tgt.sky.set(w==='rain'?'#141a26':'#26304a');else tgt.sky.set(e.sky).lerp(C(w==='rain'?'#8e9aa6':'#dfe5ec'),.65);
     tgt.bld.set(e.bld);tgt.lit=e.lit;tgt.patch.set(e.patch);tgt.po=e.po;tgt.disc.set(e.disc);tgt.dv=e.dv===0?0:1;tgt.bg.set(PAGE[t]);
-    if(nt&&on)tgt.ta=Math.min(tgt.ta,.42);
+    if(nt&&on)tgt.ta=Math.min(tgt.ta,.42);if(S.roomLight)tgt.ta=Math.min(tgt.ta,nt?.3:tgt.ta);tgt.room=S.roomLight?1:0;
     tgt.wt.set(w==='rain'?'#55698a':w==='snow'?'#e4ebf4':'#ffffff');tgt.wa=w==='rain'?.2:w==='snow'?.12:0;
     if(w!=='clear'){tgt.po=e.po>0?(w==='snow'?.22:.12):0;tgt.patch.set(w==='snow'?'#eef2f8':'#c7d3e2');tgt.dv=0;tgt.lit=Math.max(tgt.lit,.35)}
     tgt.band.set(e.band);tgt.bo=e.bo*(w==='clear'?1:.35);tgt.bird=(w==='clear'&&e.bird)?1:0;
@@ -1711,11 +1712,11 @@ function build3D(){
   }
   function step(k){
     cur.sun.lerp(tgt.sun,k);for(const n of['tint','wt','sky','bld','patch','disc','bg','band'])cur[n].lerp(tgt[n],k);R.setClearColor(cur.bg);
-    cur.ov=cur.ov||0;for(const n of['ta','wa','lit','po','rain','snow','lamp','dv','star','cl','du','bo','bird','ov'])cur[n]+=(tgt[n]-cur[n])*k;
+    cur.ov=cur.ov||0;for(const n of['room','ta','wa','lit','po','rain','snow','lamp','dv','star','cl','du','bo','bird','ov'])cur[n]+=(tgt[n]-cur[n])*k;
     {const nK=1-Math.min(1,cur.cl/.6),dK=1-nK;hemi.color.copy(cur.sky).lerp(white,.55).lerp(cur.tint,cur.ta*.5);hemi.groundColor.set('#8a6a50').lerp(C('#1b2240'),nK*.8);
-      hemi.intensity=((.34+.56*dK)*(1-cur.ov*.12)+cur.lamp*.25)*(envTex?.82:1);sunL.color.copy(cur.patch);sunL.intensity=cur.po*1.25*cur.dv;
+      hemi.intensity=((.34+.56*dK)*(1-cur.ov*.12)+cur.lamp*.25+cur.room*(.06+.24*nK)-(1-cur.room)*.12*nK)*(envTex?.82:1);sunL.color.copy(cur.patch);sunL.intensity=cur.po*1.25*cur.dv;
       sunL.position.copy(cur.sun).normalize().multiplyScalar(14).add(sunL.target.position);lampLight.intensity=has(S,'lamp')&&F.lamp.visible?cur.lamp*2.4:0;
-      pendL.position.set(.24,1.9,-.88);pendL.intensity=nK*.35;BU.wetK.value=Math.min(1,cur.rain/.8);BU.snowK.value=cur.snow}
+      pendL.position.set(.24,1.9,-.88);pendL.intensity=cur.room*(.25+.75*nK);BU.wetK.value=Math.min(1,cur.rain/.8);BU.snowK.value=cur.snow}
     for(const {m,base} of mats){if(m.userData.lit)m.color.copy(base).lerp(cur.wt,cur.wa*.4);else m.color.copy(base).lerp(cur.tint,cur.ta).lerp(cur.wt,cur.wa)}
     {const nightK=1-Math.min(1,cur.cl/.6),U=skyMat.uniforms;
       U.zen.value.copy(cur.sky).multiplyScalar(.8-nightK*.15).lerp(C('#3d74c0'),(1-nightK)*(1-cur.ov)*.22);
@@ -1880,8 +1881,6 @@ function build3D(){
       const id=pickPiece(e);
       if(moving&&id&&id!==moving)startMove(id);
       else if(moving){if(!id&&mode==='fp'){const h=rayAt(e).intersectObject(floorMesh);if(h.length){const p=h[0].point;fpGoal.set(cx(p.x),EYE,cz(p.z));bump('walks')}}}
-      else if(id==='lamp')toggleLamp();
-      else if(id==='record')openRecord();
       else if(PMI.includes(id))pieceMenu(id);
       else if(id&&dreamTap(id,performance.now())){}
       else if(id==='plant'&&waterPlant()){}
@@ -1904,7 +1903,7 @@ function build3D(){
       const iv=inner.visible;inner.visible=true;cubeCam.update(R,scene);inner.visible=iv;const nt=pmrem.fromCubemap(envRT.texture).texture;
       room.traverse(o=>{if(!o.isMesh)return;for(const m of(Array.isArray(o.material)?o.material:[o.material]))if(m&&m.isMeshStandardMaterial){const first=!m.envMap;m.envMap=nt;m.envMapIntensity=m.userData.envK!=null?m.userData.envK:.3;if(first)m.needsUpdate=true}});
       if(envTex)envTex.dispose();envTex=nt;envTexRef.t=nt}catch(e){}}
-  function envTick(now){if(now<envNext)return;envNext=now+1000;const key=[S.time,S.weather,S.wall,S.floor,S.ceil,S.lampOn,S.placed.length].join('|');
+  function envTick(now){if(now<envNext)return;envNext=now+1000;const key=[S.time,S.weather,S.wall,S.floor,S.ceil,S.lampOn,S.roomLight,S.placed.length].join('|');
     if(key!==envKey){envKey=key;envDue=now+(envTex?6000:1500)}if(envDue&&now>envDue){envDue=0;captureEnv()}else if(!envDue&&envTex&&now-(envTick.last||0)>180000){envTick.last=now;captureEnv()}}
   function loop(now){
     const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -2051,7 +2050,7 @@ function drawSheet(){
       `<div class="lofi"><span><b>BGM「まどろみ」</b><br><small>懐かしくて少し不思議な、ゆっくりした曲。レコードを流している間は止まるよ</small></span><button class="go" id="bgmBtn">${S.bgmOn?'オフにする':'オンにする'}</button></div>`+
       `<div class="lofi"><span><b>環境音</b><br><small>街の音、車、電車、人の声、風や雨、鳥やカラス。時間と天気で変わるよ</small></span><button class="go" id="ambBtn">${S.ambOn?'オフにする':'オンにする'}</button></div>`+
       `<div class="lofi"><span><b>テレビの動画の映し方</b><br><small>${S.ytFit==='f'?'まっすぐ：画面の中にまっすぐ収める':'立体：テレビの傾きに合わせて、そこにあるみたいに映す'}</small></span><button class="ghost" id="ytFitBtn">${S.ytFit==='f'?'立体にする':'まっすぐにする'}</button></div>`+
-      `<button class="ghost" id="setReset">最初の設定に戻す</button><small class="note" style="display:block;text-align:center;margin-top:10px">バージョン 1月2日 ⑨</small></div>`;
+      `<button class="ghost" id="setReset">最初の設定に戻す</button><small class="note" style="display:block;text-align:center;margin-top:10px">バージョン 1月2日 ⑩</small></div>`;
   }
   $('shBody').innerHTML=h;
   if(tab==='tv'){if(S.tvUrl){$('tvShow').textContent=S.tvUrl;$('tvLink').setAttribute('href',S.tvUrl)}$('tvUrl').value=S.tvDraft||''}
@@ -2061,7 +2060,7 @@ function drawSheet(){
   }
 }
 
-function render(){try{ytSync()}catch(e){}try{recSync()}catch(e){}checkMissions();drawEnv();$('pts').textContent=S.pts;drawSheet();drawPreview();drawMove();scene3&&scene3.sync();scene3&&scene3.setCats&&scene3.setCats(S.petsOut);if(scene3)scene3.setPlant(S.plant.n,plantDroop());if(scene3)for(const p of PARTS)scene3.setSurf(p,isSurf(preview)&&surfOf(preview).part===p?preview:S[p])}
+function render(){try{$('lightBtn').classList.toggle('off',!S.roomLight)}catch(e){}try{ytSync()}catch(e){}try{recSync()}catch(e){}checkMissions();drawEnv();$('pts').textContent=S.pts;drawSheet();drawPreview();drawMove();scene3&&scene3.sync();scene3&&scene3.setCats&&scene3.setCats(S.petsOut);if(scene3)scene3.setPlant(S.plant.n,plantDroop());if(scene3)for(const p of PARTS)scene3.setSurf(p,isSurf(preview)&&surfOf(preview).part===p?preview:S[p])}
 
 function openTab(k){if(moving)endMove();if(preview&&k!=='s')endPreview(false);tab=k==='room'?null:k;drawSheet();$('hint').style.opacity=0}
 for(const k of['room','m','s','g','i','set'])$('tab-'+k).addEventListener('click',()=>openTab(tab===k?'room':k));
@@ -2129,6 +2128,7 @@ function takePhoto(){if(!scene3)return;let url='';try{url=scene3.snap()}catch(e)
     g.fillText(d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+'　'+TNAME[S.time]+'・'+WNAME[S.weather],c.width-m,y);
     let out=url;try{out=c.toDataURL('image/jpeg',.9)}catch(e){}phData=out;$('phImg').src=out;$('photo').hidden=false;bump('photos');save()};
   im.src=url}
+$('lightBtn').addEventListener('click',()=>{S.roomLight=!S.roomLight;sfx('click',S.roomLight?1:0);toast(S.roomLight?'部屋の電気を点けた':'部屋の電気を消した');$('lightBtn').classList.toggle('off',!S.roomLight);scene3&&scene3.setTarget(false);save()});
 $('photoBtn').addEventListener('click',()=>{if(tab)openTab('room');if(preview)endPreview(false);if(moving)endMove();setTimeout(takePhoto,60)});
 $('phClose').addEventListener('click',()=>{$('photo').hidden=true});
 // saving the photo goes through the page's file saver, when this view has one
@@ -2372,8 +2372,8 @@ $('pvBuy').addEventListener('click',()=>buy(preview));
 let moving=null;
 const NAMES=Object.assign({bed:'ベッド'},Object.fromEntries(ITEMS.map(i=>[i.id,i.name])));
 function drawMove(){$('mv').hidden=!moving;if(!moving)return;$('mvT').textContent=NAMES[moving]+'を移動中。家具をドラッグして動かしてね';$('mvPut').hidden=false}
-let actsId=null;const PMI=['tv','bean','desk','sbar','spk','robo'];
-const PM={tv:()=>'画面を開く',bean:()=>'座る',desk:()=>S.gameOn?'ゲームをやめる':'ゲームする',sbar:()=>S.sbarOn?'シアター音をオフ':'シアター音をオン',spk:()=>lofiOn?'音楽を止める':'音楽を流す',robo:()=>'なでる'};
+let actsId=null;const PMI=['tv','bean','record','lamp','desk','sbar','spk','robo'];
+const PM={record:()=>'曲を選ぶ',lamp:()=>S.lampOn?'ランプを消す':'ランプを点ける',tv:()=>'画面を開く',bean:()=>'座る',desk:()=>S.gameOn?'ゲームをやめる':'ゲームする',sbar:()=>S.sbarOn?'シアター音をオフ':'シアター音をオン',spk:()=>lofiOn?'音楽を止める':'音楽を流す',robo:()=>'なでる'};
 function pieceMenu(id){actsId=id;$('actsT').textContent=NAMES[id]+'をどうする？';$('actA').textContent=(PM[id]||(()=>'使う'))();$('acts').hidden=false}
 // what each gadget on the shelf does when you tap it
 function gadUse(a){
@@ -2389,7 +2389,7 @@ function endMove(){moving=null;scene3&&scene3.setMoving(null);drawMove();save()}
 $('mvRot').addEventListener('click',()=>{scene3&&scene3.rotate();bump('rotates');save()});
 $('mvBack').addEventListener('click',()=>{if(moving&&scene3){scene3.resetLay(moving);save()}});
 $('ytBig').addEventListener('click',()=>ytBig(false));
-$('actA').addEventListener('click',()=>{const id=actsId;actsClose();if(id==='tv')openTV();else if(id==='bean'&&scene3&&scene3.sit)scene3.sit();
+$('actA').addEventListener('click',()=>{const id=actsId;actsClose();if(id==='tv')openTV();else if(id==='record')openRecord();else if(id==='lamp')toggleLamp();else if(id==='bean'&&scene3&&scene3.sit)scene3.sit();
   else if(id==='desk'||id==='robo'){scene3&&scene3.gad(id==='desk'?'game':'robo')}
   else if(id==='sbar'){S.sbarOn=!S.sbarOn;setVol();toast(S.sbarOn?'サウンドバーをオン。音が部屋いっぱいに広がる':'サウンドバーをオフ');save()}
   else if(id==='spk'){if(lofiOn){stopLofi();toast('スピーカーを止めた')}else{playLofi();toast('スピーカーで音楽を流した')}}});
